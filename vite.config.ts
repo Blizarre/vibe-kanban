@@ -18,6 +18,11 @@ export default defineConfig(() => {
       environment: "jsdom",
       setupFiles: ["./test/setup.ts"],
       css: true,
+      server: {
+        deps: {
+          inline: [/@uiw/],
+        },
+      },
     },
   };
 });

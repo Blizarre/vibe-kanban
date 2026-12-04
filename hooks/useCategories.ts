@@ -47,8 +47,33 @@ export const useCategories = (): UseCategoriesResult => {
   }, []);
 
   useEffect(() => {
-    fetchCategories();
-  }, [fetchCategories]);
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/categories`);
+        checkResponse(response, true);
+        const data: Record<string, Category> = await response.json();
+        if (!cancelled) {
+          setCategoriesById(data);
+        }
+      } catch (e) {
+        console.error("Failed to fetch categories:", e);
+        if (!cancelled) {
+          setError(
+            e instanceof Error ? e.message : "An unknown error occurred",
+          );
+          setCategoriesById({});
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const createCategory = useCallback(
     async (name: string, color: string): Promise<Category | null> => {

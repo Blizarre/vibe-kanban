@@ -72,8 +72,33 @@ export const useTasks = (): UseTasksResult => {
   }, []);
 
   useEffect(() => {
-    fetchTasks();
-  }, [fetchTasks]);
+    let cancelled = false;
+    (async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/tasks`);
+        checkResponse(response, true);
+        const data: Record<string, Task[]> = await response.json();
+        if (!cancelled) {
+          setTasksByColumn(data);
+        }
+      } catch (e) {
+        console.error("Failed to fetch tasks:", e);
+        if (!cancelled) {
+          setError(
+            e instanceof Error ? e.message : "An unknown error occurred",
+          );
+          setTasksByColumn({});
+        }
+      } finally {
+        if (!cancelled) {
+          setIsLoading(false);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const addTask = useCallback(
     async (columnId: ColumnId): Promise<Task | null> => {
